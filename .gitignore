@@ -1,0 +1,33 @@
+# Reverse engineering & local analysis artifacts (never track in git)
+ghidra_out/
+ghidra_proj/
+scripts/
+*.gpr
+*.rep/
+
+# Build outputs & compiler artifacts
+build/
+release/
+*.obj
+*.o
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.idb
+*.res
+
+# Test & runtime artifacts
+Inquisitor_SaveGames/
+*.log
+*.bak
+*.state
+InquisitorMod_Leaks*.txt
+
+# IDE / OS metadata
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
