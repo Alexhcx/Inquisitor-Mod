@@ -75,6 +75,60 @@ struct D3D8RECT {
     LONG y2;
 };
 
+struct D3D8VIEWPORT {
+    DWORD X;
+    DWORD Y;
+    DWORD Width;
+    DWORD Height;
+    float MinZ;
+    float MaxZ;
+};
+
+struct D3D8SURFACE_DESC {
+    DWORD Format;
+    DWORD Type;
+    DWORD Usage;
+    DWORD Pool;
+    UINT  Size;
+    DWORD MultiSampleType;
+    UINT  Width;
+    UINT  Height;
+};
+
+struct D3D8LOCKED_RECT {
+    INT   Pitch;
+    void* pBits;
+};
+
+static constexpr DWORD D3D8USAGE_RENDERTARGET = 0x00000001UL;
+static constexpr DWORD D3D8PT_TRIANGLESTRIP   = 5u;
+
+// Direct3D 8.1 Render States
+static constexpr DWORD D3D8RS_ZENABLE          = 7u;
+static constexpr DWORD D3D8RS_ZWRITEENABLE     = 14u;
+static constexpr DWORD D3D8RS_ALPHATESTENABLE  = 15u;
+static constexpr DWORD D3D8RS_SRCBLEND         = 19u;
+static constexpr DWORD D3D8RS_DESTBLEND        = 20u;
+static constexpr DWORD D3D8RS_CULLMODE         = 22u;
+static constexpr DWORD D3D8RS_ALPHABLENDENABLE = 27u;
+static constexpr DWORD D3D8RS_FOGENABLE        = 28u;
+static constexpr DWORD D3D8RS_LIGHTING         = 137u;
+
+// Direct3D 8.1 Texture Stage States
+static constexpr DWORD D3D8TSS_COLOROP   = 1u;
+static constexpr DWORD D3D8TSS_ALPHAOP   = 4u;
+static constexpr DWORD D3D8TSS_ADDRESSU  = 13u;
+static constexpr DWORD D3D8TSS_ADDRESSV  = 14u;
+static constexpr DWORD D3D8TSS_MAGFILTER = 16u;
+static constexpr DWORD D3D8TSS_MINFILTER = 17u;
+static constexpr DWORD D3D8TSS_MIPFILTER = 18u;
+
+static constexpr DWORD D3D8TOP_DISABLE   = 1u;
+static constexpr DWORD D3D8TADDRESS_CLAMP = 3u;
+static constexpr DWORD D3D8TEXF_NONE     = 0u;
+static constexpr DWORD D3D8TEXF_POINT    = 1u;
+static constexpr DWORD D3D8TEXF_LINEAR   = 2u;
+
 struct D3D8PRESENT_PARAMETERS {
     UINT  BackBufferWidth;
     UINT  BackBufferHeight;
@@ -114,10 +168,42 @@ namespace D3D8VTable {
     static constexpr size_t Device_CreateVertexBuffer          = 23;
     static constexpr size_t Device_CreateIndexBuffer           = 24;
     static constexpr size_t Device_CreateImageSurface          = 27;
+    static constexpr size_t Device_CopyRects                   = 28;
+    static constexpr size_t Device_SetRenderTarget             = 31;
     static constexpr size_t Device_GetRenderTarget             = 32;
+    static constexpr size_t Device_GetDepthStencilSurface      = 33;
     static constexpr size_t Device_BeginScene                  = 34;
     static constexpr size_t Device_EndScene                    = 35;
     static constexpr size_t Device_Clear                       = 36;
+    static constexpr size_t Device_SetViewport                 = 40;
+    static constexpr size_t Device_GetViewport                 = 41;
+    static constexpr size_t Device_SetRenderState              = 50;
+    static constexpr size_t Device_GetRenderState              = 51;
+    static constexpr size_t Device_GetTexture                  = 60;
+    static constexpr size_t Device_SetTexture                  = 61;
+    static constexpr size_t Device_GetTextureStageState        = 62;
+    static constexpr size_t Device_SetTextureStageState        = 63;
+    static constexpr size_t Device_DrawPrimitiveUP             = 72;
+    static constexpr size_t Device_SetVertexShader             = 76;
+    static constexpr size_t Device_GetVertexShader             = 77;
+    static constexpr size_t Device_SetStreamSource             = 83;
+    static constexpr size_t Device_GetStreamSource             = 84;
+    static constexpr size_t Device_SetIndices                  = 85;
+    static constexpr size_t Device_GetIndices                  = 86;
+    static constexpr size_t Device_CreatePixelShader           = 87;
+    static constexpr size_t Device_SetPixelShader              = 88;
+    static constexpr size_t Device_GetPixelShader              = 89;
+    static constexpr size_t Device_DeletePixelShader           = 90;
+    static constexpr size_t Device_SetPixelShaderConstant      = 91;
+
+    // IDirect3DTexture8
+    static constexpr size_t Texture_GetLevelDesc               = 14;
+    static constexpr size_t Texture_GetSurfaceLevel            = 15;
+    static constexpr size_t Texture_LockRect                   = 16;
+    static constexpr size_t Texture_UnlockRect                 = 17;
+
+    // IDirect3DSurface8
+    static constexpr size_t Surface_GetDesc                    = 8;
 }
 
 // Function pointer typedefs (__stdcall COM ABI)

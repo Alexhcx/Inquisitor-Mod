@@ -6,7 +6,7 @@ if errorlevel 1 exit /b 1
 if not exist "%~dp0build" mkdir "%~dp0build"
 pushd "%~dp0build"
 
-echo [1/8] Compiling 32-bit d3d8.dll proxy mod...
+echo [1/9] Compiling 32-bit d3d8.dll proxy mod...
 cl /nologo /O2 /MT /W4 /EHsc /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:d3d8.dll ^
    ..\src\dllmain.cpp ^
@@ -29,6 +29,7 @@ cl /nologo /O2 /MT /W4 /EHsc /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS ^
    ..\src\durability_qol.cpp ^
    ..\src\stackable_items.cpp ^
    ..\src\potion_hotkeys.cpp ^
+   ..\src\graphics_enhancements.cpp ^
    ..\src\memory_guard.cpp ^
    ..\src\save_guard.cpp ^
    ..\src\hud_overlay.cpp ^
@@ -42,7 +43,7 @@ if errorlevel 1 (
 
 copy /Y "..\config\InquisitorMod.ini" "InquisitorMod.ini" >nul
 
-echo [2/8] Compiling 32-bit integration test harness...
+echo [2/9] Compiling 32-bit integration test harness...
 cl /nologo /O2 /MT /W4 /EHsc /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:test_d3d8_mod.exe ^
    ..\tests\test_d3d8_mod.cpp ^
@@ -52,7 +53,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [3/8] Compiling 32-bit spell fixes unit tests...
+echo [3/9] Compiling 32-bit spell fixes unit tests...
 cl /nologo /O2 /MT /W4 /EHsc /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:test_spell_fixes.exe ^
    ..\tests\test_spell_fixes.cpp ^
@@ -63,7 +64,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [4/8] Compiling 32-bit enemy fixes unit tests...
+echo [4/9] Compiling 32-bit enemy fixes unit tests...
 cl /nologo /O2 /MT /W4 /EHsc /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:test_enemy_fixes.exe ^
    ..\tests\test_enemy_fixes.cpp ^
@@ -74,7 +75,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [5/8] Compiling 32-bit durability QoL unit tests...
+echo [5/9] Compiling 32-bit durability QoL unit tests...
 cl /nologo /O2 /MT /W4 /EHsc /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:test_durability_qol.exe ^
    ..\tests\test_durability_qol.cpp ^
@@ -85,7 +86,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [6/8] Compiling 32-bit quest fixes unit tests...
+echo [6/9] Compiling 32-bit quest fixes unit tests...
 cl /nologo /O2 /MT /W4 /EHsc /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:test_quest_fixes.exe ^
    ..\tests\test_quest_fixes.cpp ^
@@ -96,7 +97,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [7/8] Compiling 32-bit stackable items unit tests...
+echo [7/9] Compiling 32-bit stackable items unit tests...
 cl /nologo /O2 /MT /W4 /EHsc /DSTACKABLE_ITEMS_UNIT_TEST /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:test_stackable_items.exe ^
    ..\tests\test_stackable_items.cpp ^
@@ -107,11 +108,22 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [8/8] Compiling 32-bit potion hotkeys unit tests...
+echo [8/9] Compiling 32-bit potion hotkeys unit tests...
 cl /nologo /O2 /MT /W4 /EHsc /DPOTION_HOTKEYS_UNIT_TEST /D_CRT_SECURE_NO_WARNINGS ^
    /Fe:test_potion_hotkeys.exe ^
    ..\tests\test_potion_hotkeys.cpp ^
    ..\src\potion_hotkeys.cpp ^
+   /link user32.lib kernel32.lib
+if errorlevel 1 (
+    popd
+    exit /b 1
+)
+
+echo [9/9] Compiling 32-bit graphics enhancements unit and GPU shader tests...
+cl /nologo /O2 /MT /W4 /EHsc /DGRAPHICS_UNIT_TEST /D_CRT_SECURE_NO_WARNINGS ^
+   /Fe:test_graphics.exe ^
+   ..\tests\test_graphics.cpp ^
+   ..\src\graphics_enhancements.cpp ^
    /link user32.lib kernel32.lib
 if errorlevel 1 (
     popd

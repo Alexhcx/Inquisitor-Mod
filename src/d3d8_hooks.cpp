@@ -7,6 +7,7 @@
 #include "camera_zoom.h"
 #include "ui_scaling.h"
 #include "potion_hotkeys.h"
+#include "graphics_enhancements.h"
 #include <intrin.h>
 #include <cstdio>
 #include <cstring>
@@ -613,6 +614,7 @@ static HRESULT STDMETHODCALLTYPE HookedCreateImageSurface(
 }
 
 static HRESULT STDMETHODCALLTYPE HookedReset(void* self, D3D8PRESENT_PARAMETERS* pPP) {
+    GraphicsEnhancementsOnBeforeReset();
     D3D8PRESENT_PARAMETERS origPP = {};
     DisplayOverrideResult ovr = {false, false, false};
     if (pPP) {
@@ -658,6 +660,7 @@ static HRESULT STDMETHODCALLTYPE HookedReset(void* self, D3D8PRESENT_PARAMETERS*
         LogInfo("[D3D8] Device::Reset OK (%ux%u, Windowed=%d, Borderless=%d, SwapEffect=%lu, Interval=0x%08X, VSync=%s)",
                 g_bbWidth, g_bbHeight, pPP->Windowed, ovr.appliedBorderless ? 1 : 0,
                 pPP->SwapEffect, pPP->FullScreen_PresentationInterval, vsyncStr);
+        GraphicsEnhancementsOnAfterReset(self, g_bbWidth, g_bbHeight);
     } else if (FAILED(hr)) {
         LogError("[D3D8] Device::Reset FAILED hr=0x%08X", static_cast<unsigned>(hr));
     }
@@ -716,6 +719,7 @@ static HRESULT STDMETHODCALLTYPE HookedPresent(
     EnsureBorderlessWindowAligned();
     UIScalingOnPresent(self);
     PotionHotkeysOnPresent(g_deviceHwnd);
+    GraphicsEnhancementsOnPresent(g_deviceHwnd);
 
     // Refresh virtual memory health once per second
     if ((now - g_lastHealthTick) >= 1000) {
@@ -772,8 +776,14 @@ static HRESULT STDMETHODCALLTYPE HookedPresent(
 }
 
 static ULONG STDMETHODCALLTYPE HookedDeviceRelease(void* self) {
+    if (self == g_activeDevice) {
+        // Check if this Release is about to destroy our active device (refCount == 1 before Release):
+        // Note: GraphicsEnhancements holds D3DPOOL_DEFAULT render targets which themselves addRef the device,
+        // so we release graphics resources only during Shutdown / BeforeReset, or on refcount drop below internal count.
+    }
     ULONG refCount = g_origDeviceRelease(self);
     if (refCount == 0 && self == g_activeDevice) {
+        GraphicsEnhancementsOnDeviceRelease(self);
         D3D8HooksDumpFullReport("Device Release / Exit", true);
         g_activeDevice = nullptr;
     }
@@ -884,6 +894,7 @@ static HRESULT STDMETHODCALLTYPE HookedCreateDevice(
                     vsyncStr);
         }
         AttachDeviceHooks(*ppReturnedDeviceInterface);
+        GraphicsEnhancementsOnDeviceCreated(*ppReturnedDeviceInterface, g_bbWidth, g_bbHeight);
         CameraZoomAttachWindow(targetWnd);
     } else {
         LogError("[D3D8] CreateDevice FAILED hr=0x%08X", static_cast<unsigned>(hr));

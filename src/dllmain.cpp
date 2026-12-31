@@ -21,6 +21,7 @@
 #include "durability_qol.h"
 #include "stackable_items.h"
 #include "potion_hotkeys.h"
+#include "graphics_enhancements.h"
 #include "save_guard.h"
 #include "camera_zoom.h"
 #include "d3d8_hooks.h"
@@ -68,7 +69,7 @@ static void EnsureInitialized(HMODULE hSelf) {
     LoadModConfig(hSelf);
     LogInit();
     LogInfo("============================================================");
-    LogInfo("Inquisitor Stability & Memory Fix v1.0.0 (Memory Leak Fix + Display/Borderless/VSync + Full Skill, Spell, Enemy & Quest Fixes + Stackable Consumables + Durability & Shop Overhaul + Floating Damage + Zoom + UI Scaling + Gameplay QoL) loaded!");
+    LogInfo("Inquisitor Unofficial Remaster v1.1.0 (Native D3D8 Graphics Remaster + Memory Leak Fix + Display/Borderless/VSync + Full Skill, Spell, Enemy & Quest Fixes + Stackable Consumables + Potion Hotkeys + Durability & Shop Overhaul + Floating Damage + Zoom + UI Scaling + Gameplay QoL) loaded!");
     LogInfo("Config: Enabled=%d Borderless=%d(NativeRes=%d) VSync=%d LFH=%d SaveGuard=%d ZCombine2Fix=%d UncachedCharGfxFix=%d CacheBudgetFix=%d(%uMB) IdentFix=%d DivineStrikeFix=%d HeroSkillFixes=%d InqMagicAlign=%d SpellFixes=%d EnemyFixes=%d QuestFixes=%d Stackable=%d(Max=%u Pot=%d Scr=%d Bk=%d Gem=%d Ammo=%d Auto=%d) Durability=%d(Wear=%.2f DiffComp=%d Repair=%.2f Bugs=%d/%d/%d) Zoom=%d(%.2fx) UIScale=%d(Fixed=%.2f TargetH=%u) CompanionPortraitTalk=%d FastStaminaOOC=%d(%.2fx MoveRegen=%d) ForbiddenShops=%d ForbiddenAlign=%d(-%u/-%u/-%u) ProtectQuestItems=%d ClassRelics=%d ShopOverhaul=(NoRefresh=%d LvlUp=%d Min=%u Scale=%d Sort=%d)",
             g_config.enabled, g_config.borderlessFullscreen, g_config.borderlessUseNativeResolution, g_config.enableVSync,
             g_config.enableLFH, g_config.enableSaveGuard,
@@ -112,6 +113,7 @@ static void EnsureInitialized(HMODULE hSelf) {
         DurabilityQoLInit();
         StackableItemsInit();
         PotionHotkeysInit();
+        GraphicsEnhancementsInit();
         MemoryGuardInit();
         SaveGuardInit();
         D3D8HooksInit();
@@ -168,6 +170,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved) {
         case DLL_PROCESS_DETACH:
             if (g_modInitialized && lpvReserved == nullptr) {
                 D3D8HooksShutdown();
+                GraphicsEnhancementsShutdown();
                 SaveGuardShutdown();
                 MemoryGuardShutdown();
                 PotionHotkeysShutdown();

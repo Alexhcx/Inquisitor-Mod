@@ -190,7 +190,7 @@ void HudRenderOnBackBuffer(void* pDevice,
 
         if (zoom.enabled && uiSt.active) {
             _snprintf_s(line2, sizeof(line2), _TRUNCATE,
-                        "TEX:%u (%lluMB) | ZOOM:%.2fX UI:%.2fX | OOM:%u BKP:%u | F10:HUD F11:DUMP",
+                        "TEX:%u (%lluMB) | ZOOM:%.2fX UI:%.2fX | OOM:%u BKP:%u | F8:GFX F10:HUD F11:DUMP",
                         d3d.liveTextures,
                         d3d.liveTextureBytes / (1024 * 1024),
                         zoom.inGameplay ? zoom.effectiveZoom : zoom.targetZoom,
@@ -199,7 +199,7 @@ void HudRenderOnBackBuffer(void* pDevice,
                         mem.saveBackupsCreated);
         } else if (zoom.enabled) {
             _snprintf_s(line2, sizeof(line2), _TRUNCATE,
-                        "TEX:%u (%lluMB) | ZOOM:%.2fX | OOM:%u REC:%u | BKP:%u | F10:HUD F11:DUMP",
+                        "TEX:%u (%lluMB) | ZOOM:%.2fX | OOM:%u REC:%u | BKP:%u | F8:GFX F10:HUD F11:DUMP",
                         d3d.liveTextures,
                         d3d.liveTextureBytes / (1024 * 1024),
                         zoom.inGameplay ? zoom.effectiveZoom : zoom.targetZoom,
@@ -208,7 +208,7 @@ void HudRenderOnBackBuffer(void* pDevice,
                         mem.saveBackupsCreated);
         } else {
             _snprintf_s(line2, sizeof(line2), _TRUNCATE,
-                        "TEX:%u (%lluMB) | OOM:%u REC:%u | BKP:%u | F10:HUD F11:DUMP+EVICT",
+                        "TEX:%u (%lluMB) | OOM:%u REC:%u | BKP:%u | F8:GFX F10:HUD F11:DUMP",
                         d3d.liveTextures,
                         d3d.liveTextureBytes / (1024 * 1024),
                         mem.textureAllocFailures,

@@ -107,6 +107,32 @@ void LoadModConfig(HMODULE hSelfModule) {
     g_config.borderlessUseNativeResolution = ReadIniBool(L"Display", L"BorderlessUseNativeResolution", true, iniPath);
     g_config.enableVSync                   = ReadIniBool(L"Display", L"EnableVSync", true, iniPath);
 
+    g_config.enableGraphicsEnhancements    = ReadIniBool(L"Graphics", L"Enabled", true, iniPath);
+    g_config.graphicsToggleKey             = ReadIniUint(L"Graphics", L"ToggleKeyVK", VK_F8, iniPath);
+    g_config.graphicsPreset                = ReadIniUint(L"Graphics", L"Preset", 0, iniPath);
+    g_config.worldBilinearFiltering        = ReadIniBool(L"Graphics", L"WorldBilinearFiltering", true, iniPath);
+    g_config.antiMagentaEdgeDilation       = ReadIniBool(L"Graphics", L"AntiMagentaEdgeDilation", true, iniPath);
+    g_config.disableMotionBlurGhosting     = ReadIniBool(L"Graphics", L"DisableMotionBlurGhosting", true, iniPath);
+    g_config.optimizeVertexBufferBatching  = ReadIniBool(L"Graphics", L"OptimizeVertexBufferBatching", true, iniPath);
+    g_config.vertexBufferBatchSize         = ReadIniUint(L"Graphics", L"VertexBufferBatchSize", 1024, iniPath);
+    g_config.enablePostProcessing          = ReadIniBool(L"Graphics", L"EnablePostProcessing", true, iniPath);
+    g_config.enableEdgeAA                  = ReadIniBool(L"Graphics", L"EnableEdgeAA", true, iniPath);
+    g_config.edgeAAStrength                = ReadIniFloat(L"Graphics", L"EdgeAAStrength", 0.40f, iniPath);
+    g_config.enableSharpening              = ReadIniBool(L"Graphics", L"EnableSharpening", true, iniPath);
+    g_config.sharpenStrength               = ReadIniFloat(L"Graphics", L"SharpenStrength", 0.45f, iniPath);
+    g_config.enableBloom                   = ReadIniBool(L"Graphics", L"EnableBloom", true, iniPath);
+    g_config.enableDualScaleBloom          = ReadIniBool(L"Graphics", L"EnableDualScaleBloom", true, iniPath);
+    g_config.bloomThreshold                = ReadIniFloat(L"Graphics", L"BloomThreshold", 0.62f, iniPath);
+    g_config.bloomIntensity                = ReadIniFloat(L"Graphics", L"BloomIntensity", 0.35f, iniPath);
+    g_config.contrastStrength              = ReadIniFloat(L"Graphics", L"ContrastStrength", 0.28f, iniPath);
+    g_config.vibranceBoost                 = ReadIniFloat(L"Graphics", L"VibranceBoost", 0.16f, iniPath);
+    g_config.enableVignette                = ReadIniBool(L"Graphics", L"EnableVignette", true, iniPath);
+    g_config.vignetteStrength              = ReadIniFloat(L"Graphics", L"VignetteStrength", 0.18f, iniPath);
+    g_config.gothicWarmTint                = ReadIniFloat(L"Graphics", L"GothicWarmTint", 0.04f, iniPath);
+    g_config.enableDynamicLantern          = ReadIniBool(L"Graphics", L"EnableDynamicLantern", true, iniPath);
+    g_config.lanternStrength               = ReadIniFloat(L"Graphics", L"LanternStrength", 0.34f, iniPath);
+    g_config.lanternFlicker                = ReadIniBool(L"Graphics", L"LanternFlicker", true, iniPath);
+
     g_config.fixZCombine2RefCountLeak   = ReadIniBool(L"EngineFixes", L"FixZCombine2RefCountLeak", true, iniPath);
     g_config.fixUncachedCharGfxTypeLeak = ReadIniBool(L"EngineFixes", L"FixUncachedCharGfxTypeLeak", true, iniPath);
     g_config.fixCacheBudgetFromRAM      = ReadIniBool(L"EngineFixes", L"FixCacheBudgetFromRAM", true, iniPath);

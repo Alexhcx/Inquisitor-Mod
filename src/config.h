@@ -16,6 +16,33 @@ struct ModConfig {
     bool borderlessUseNativeResolution = true; // Use the monitor's native resolution for Borderless Fullscreen
     bool enableVSync = true;                   // Synchronize Present() to monitor refresh rate (COPY_VSYNC/DWM in Borderless, INTERVAL_ONE in Exclusive)
 
+    // Native D3D8 Graphics Enhancements (Phase 15 - World-only ps_1_4 shaders, Bilinear + Anti-Magenta Dilation, Clean Motion)
+    bool  enableGraphicsEnhancements = true;   // Master switch for all native graphics enhancements
+    UINT  graphicsToggleKey = VK_F8;           // Live Before/After toggle hotkey in-game (default: F8 = 119; Shift+F8 = cycle presets)
+    UINT  graphicsPreset = 0;                  // 0=Gothic Remaster (uses INI values), 1=Dark Inquisitor, 2=Crisp Classic, 3=Cold Moonlit
+    bool  worldBilinearFiltering = true;       // Smooth LINEAR filtering on world sprites/tiles (UI stays razor-sharp POINT)
+    bool  antiMagentaEdgeDilation = true;      // Dilate opaque neighbor RGB into transparent (A=0) texels to eliminate magenta halos
+    bool  disableMotionBlurGhosting = true;    // Remove vanilla 50% previous-frame ghosting (WantMotionBlur) while keeping RTT fast path
+    bool  optimizeVertexBufferBatching = true; // Raise vanilla 32-vertex VB flush limit to reduce draw-call overhead
+    UINT  vertexBufferBatchSize = 1024;        // Vertices per VB flush (32..4096, default 1024)
+    bool  enablePostProcessing = true;         // Native D3D8 ps_1_4 GPU post-processing pass (World-only, UI/fonts untouched!)
+    bool  enableEdgeAA = true;                 // Edge-aware silhouette anti-aliasing & zoom-out anti-shimmering pass
+    float edgeAAStrength = 0.40f;              // Edge AA strength (0.00..1.00, default 0.40)
+    bool  enableSharpening = true;             // 5-tap adaptive unsharp-mask world sharpening
+    float sharpenStrength = 0.45f;             // Sharpening strength (0.00..1.00, default 0.45)
+    bool  enableBloom = true;                  // Multi-pass soft bloom on torches, fire, spells, and glowing runes
+    bool  enableDualScaleBloom = true;         // Dual-scale bloom (1/4 tight core + 1/8 wide atmospheric halo)
+    float bloomThreshold = 0.62f;              // Luminance threshold for bloom extraction (0.25..0.95, default 0.62)
+    float bloomIntensity = 0.35f;              // Soft bloom additive intensity (0.00..1.00, default 0.35)
+    float contrastStrength = 0.28f;            // Cubic S-curve gothic contrast (-0.50..0.95, zero black crush, default 0.28)
+    float vibranceBoost = 0.16f;               // Perceptual luma-preserving saturation boost (-0.50..0.85, default 0.16)
+    bool  enableVignette = true;               // Smooth radial gothic edge vignette
+    float vignetteStrength = 0.18f;            // Vignette edge darkening (0.00..0.45, default 0.18)
+    float gothicWarmTint = 0.04f;              // Subtle color temperature cast (-0.15 cool .. 0.00 neutral .. +0.15 warm, default 0.04)
+    bool  enableDynamicLantern = true;         // Warm radial Inquisitor lantern light that activates automatically at night & in dungeons
+    float lanternStrength = 0.34f;             // Dynamic night/dungeon lantern intensity (0.00..0.60, default 0.34)
+    bool  lanternFlicker = true;               // Subtle organic candle/torch flicker on the dynamic lantern
+
     // Engine Root-Cause Fixes (Phase 3 - verified via Ghidra on Inquisitor.exe v1.10.18)
     bool fixZCombine2RefCountLeak = true;
     bool fixUncachedCharGfxTypeLeak = true;
