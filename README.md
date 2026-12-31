@@ -1,4 +1,4 @@
-# Inquisitor Unofficial Remaster (`v1.1.0`)
+# Inquisitor Unofficial Remaster (`v1.1.1`)
 
 A native 32-bit C++ `d3d8.dll` proxy mod for **Inquisitor** (Cinemax, Steam `v1.10.18`).
 
@@ -41,7 +41,7 @@ All fixes and enhancements are applied **purely in memory at runtime** with exac
 - **Quests, Dialogues, Maps & Notes (`FixAllQuestBugs`):** Fixes Paladin & Thief progression blockers across all 3 Acts — including 63 `.dlg` files checking bare Priest quest IDs instead of `_pal`/`_thi` (unblocking all 7 Alvaron witnesses for Paladin's Act III endgame rank quest while keeping Priest-exclusive self-arrest/execution notes intact), Paladin's Act III torture OOB teleport softlock (`muceni_pal.dlg`), Rowan Van Leerin `<KILLED>` syntax error, missing NPC quest items (`YullietteHeidrick`, `Hulph`), Royal Tomb 1 secret shrine self-blocking guard, Alvaron OOB bandit spawn, 4 broken Priest warrant notes in `Notes.txt`, and broken dialogue variable typos / unbalanced parentheses.
 
 ### 5. Quality of Life, Progression & Balance Enhancements
-- **Stackable Consumables, Ammo & Gems (`[StackableItems]`):** Activates native stacking up to `99` (configurable `1..255`) for identical Potions, Spell Scrolls, Magic Books, non-quest Gems, Arrows, and Throwing Weapons — with automatic stacking into Quickbar/Quiver/Inventory, balanced loot/starting/shop quantities, and seamless compatibility with existing saves.
+- **Stackable Consumables, Ammo & Gems (`[StackableItems]`):** Activates native stacking up to `99` (configurable `1..255`) for identical Potions, Spell Scrolls, Magic Books, non-quest Gems, Arrows, and Throwing Weapons — with automatic stacking into Quickbar/Quiver/Inventory, full-stack pickup & moving (even with a shop window open; hold `Shift + Click` to split 1 potion), balanced loot/starting/shop quantities, and seamless compatibility with existing saves.
 - **Dedicated Potion Hotkeys (`[PotionHotkeys]`):** Drink **Health (`Numpad 1`)**, **Stamina (`Numpad 2`)**, or **Mana (`Numpad 3`)** potions directly from your Quickbar or Inventory with a single keypress, disables vanilla Numpad 1–9 character movement, and prevents wasting Health/Stamina/Mana potions when the bar is already 100% full (all configurable in `InquisitorMod.ini`).
 - **Durability & Repair Fixes + Rebalance (`[Durability]`):** Fixes 3 vanilla bugs (armor wearing on enemy misses, double melee weapon wear on missed swings, and inverted Trading/disposition making repairs *more* expensive), scales decay cleanly (`DurabilityWearScale=0.50`, auto-halved on Hard/Inquisitor to compensate 2x enemy HP), and rebalances inflated endgame shop repair costs (`RepairCostScale=0.40`).
 - **High-Visibility Floating Combat Text (`[FloatingDamage]`):** Larger, crisp-outlined damage numbers with distinct elemental colors and clear Critical Hit differentiation (`CRIT!` label, `1.45x` scale, anti-merge protection).
@@ -56,7 +56,7 @@ All fixes and enhancements are applied **purely in memory at runtime** with exac
 
 ## Installation (Manual)
 
-1. Download the latest `InquisitorMod_v1.1.0.zip` from the [Releases](https://github.com/Alexhcx/Inquisitor-Mod/releases) page.
+1. Download the latest `InquisitorMod_v1.1.1.zip` from the [Releases](https://github.com/Alexhcx/Inquisitor-Mod/releases) page.
 2. Open your Inquisitor `Game` folder (the folder containing `Inquisitor.exe`), for example:
    ```text
    ...\Steam\steamapps\common\Inquisitor\Game\

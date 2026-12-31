@@ -101,6 +101,18 @@ int main() {
     Expect(!StackableItemsNormalizeDeserialized(14u, 0u, 6u, &cnt, &mx, pol) && cnt == 0u && mx == 0u,
            "Quest Misc item untouched during deserialization");
 
+    // 8. Shop-open player potion pickup policy (FUN_00449050 @ 0x0044B917)
+    Expect(!StackableItemsShouldSplitOnShopPlayerPickup(pol, false),
+           "Normal click on player potion stack with shop open picks up whole stack");
+    Expect(StackableItemsShouldSplitOnShopPlayerPickup(pol, true),
+           "Shift+click on player potion stack with shop open splits 1 potion");
+    StackableItemsPolicy noPotions = pol;
+    noPotions.stackPotions = false;
+    Expect(StackableItemsShouldSplitOnShopPlayerPickup(noPotions, false),
+           "Preserves vanilla behavior when stackPotions=false");
+    Expect(StackableItemsShouldSplitOnShopPlayerPickup(disabled, false),
+           "Preserves vanilla behavior when master switch disabled");
+
     printf("Result: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

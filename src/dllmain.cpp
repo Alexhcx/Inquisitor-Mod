@@ -69,7 +69,7 @@ static void EnsureInitialized(HMODULE hSelf) {
     LoadModConfig(hSelf);
     LogInit();
     LogInfo("============================================================");
-    LogInfo("Inquisitor Unofficial Remaster v1.1.0 (Native D3D8 Graphics Remaster + Memory Leak Fix + Display/Borderless/VSync + Full Skill, Spell, Enemy & Quest Fixes + Stackable Consumables + Potion Hotkeys + Durability & Shop Overhaul + Floating Damage + Zoom + UI Scaling + Gameplay QoL) loaded!");
+    LogInfo("Inquisitor Unofficial Remaster v1.1.1 (Native D3D8 Graphics Remaster + Memory Leak Fix + Display/Borderless/VSync + Full Skill, Spell, Enemy & Quest Fixes + Stackable Consumables + Potion Hotkeys + Durability & Shop Overhaul + Floating Damage + Zoom + UI Scaling + Gameplay QoL) loaded!");
     LogInfo("Config: Enabled=%d Borderless=%d(NativeRes=%d) VSync=%d LFH=%d SaveGuard=%d ZCombine2Fix=%d UncachedCharGfxFix=%d CacheBudgetFix=%d(%uMB) IdentFix=%d DivineStrikeFix=%d HeroSkillFixes=%d InqMagicAlign=%d SpellFixes=%d EnemyFixes=%d QuestFixes=%d Stackable=%d(Max=%u Pot=%d Scr=%d Bk=%d Gem=%d Ammo=%d Auto=%d) Durability=%d(Wear=%.2f DiffComp=%d Repair=%.2f Bugs=%d/%d/%d) Zoom=%d(%.2fx) UIScale=%d(Fixed=%.2f TargetH=%u) CompanionPortraitTalk=%d FastStaminaOOC=%d(%.2fx MoveRegen=%d) ForbiddenShops=%d ForbiddenAlign=%d(-%u/-%u/-%u) ProtectQuestItems=%d ClassRelics=%d ShopOverhaul=(NoRefresh=%d LvlUp=%d Min=%u Scale=%d Sort=%d)",
             g_config.enabled, g_config.borderlessFullscreen, g_config.borderlessUseNativeResolution, g_config.enableVSync,
             g_config.enableLFH, g_config.enableSaveGuard,

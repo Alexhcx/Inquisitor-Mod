@@ -194,13 +194,25 @@ bool StackableItemsNormalizeDeserialized(
     return true;
 }
 
+bool StackableItemsShouldSplitOnShopPlayerPickup(
+    const StackableItemsPolicy& policy,
+    bool shiftHeld) {
+    if (!policy.enabled || !policy.stackPotions) {
+        return true; // Preserve vanilla behavior when potion stacking is disabled
+    }
+    // Pick up the full potion stack by default; hold Shift to split 1 potion off the stack.
+    return shiftHeld;
+}
+
 #ifndef STACKABLE_ITEMS_UNIT_TEST
 
 // ============================================================================
 // Verified Inquisitor.exe v1.10.18 addresses (ImageBase 0x00400000, NO ASLR)
 // ============================================================================
-static constexpr uintptr_t ADDR_ROOT_PTR               = 0x006FFA50u; // DAT_006ffa50
-static constexpr uintptr_t ADDR_PLACE_ITEM_AT          = 0x004561B0u; // FUN_004561b0 (__thiscall, RET 0x14)
+static constexpr uintptr_t ADDR_ROOT_PTR                  = 0x006FFA50u; // DAT_006ffa50
+static constexpr uintptr_t ADDR_SHOP_PLAYER_PICKUP_SIG    = 0x0044B8FEu; // Inside FUN_00449050 (player potion pickup while shop open)
+static constexpr uintptr_t ADDR_SHOP_PLAYER_PICKUP_CALL   = 0x0044B917u; // CALL 0x0052f870 (triggers split-to-1 when mode == 2)
+static constexpr uintptr_t ADDR_PLACE_ITEM_AT             = 0x004561B0u; // FUN_004561b0 (__thiscall, RET 0x14)
 static constexpr uintptr_t ADDR_ADD_ITEM_TO_CHAR       = 0x0045ED70u; // FUN_0045ed70 (__thiscall, RET 0x10)
 static constexpr uintptr_t ADDR_IDENTIFY_ITEM          = 0x0047DFC0u; // FUN_0047dfc0 (__thiscall, RET 0x0C)
 static constexpr uintptr_t ADDR_CHARTYPE_FINALIZE_SIG  = 0x004A7E30u; // Inside FUN_004a7c20 (CreateCharTypeItem)
@@ -242,6 +254,20 @@ static const uint8_t kSigCharTypeFinalize[23] = {
     0x8B, 0x4D, 0x08,                         // mov ecx, [ebp+8]
     0x89, 0x41, 0x04                          // mov [ecx+4], eax
 };
+static const uint8_t kSigShopPlayerPickup[38] = {
+    0x83, 0xBD, 0xEC, 0xF7, 0xFF, 0xFF, 0x03, // cmp dword ptr [ebp-814h], 3 (ITEM_TYPE_POTION)
+    0x75, 0x79,                               // jnz 0x0044B980
+    0x6A, 0x00,                               // push 0
+    0x6A, 0xFF,                               // push -1
+    0x8D, 0x55, 0xCC,                         // lea edx, [ebp-34h]
+    0x52,                                     // push edx
+    0xA1, 0x50, 0xFA, 0x6F, 0x00,             // mov eax, [0x006FFA50]
+    0x8B, 0x48, 0x10,                         // mov ecx, [eax+10h]
+    0xE8, 0x54, 0x3F, 0x0E, 0x00,             // call 0x0052F870
+    0x0F, 0xB6, 0xC8,                         // movzx ecx, al
+    0x83, 0xF9, 0x02,                         // cmp ecx, 2
+    0x75, 0x5C                                // jnz 0x0044B980
+};
 
 using PFN_GetItemQtyMode = uint32_t (__fastcall*)(void* pItemMgr, void* unusedEdx, int32_t* pItem, int32_t itemId, uint32_t* pOutMax);
 using PFN_CreateItem     = uint32_t (__fastcall*)(void* pItemMgr, void* unusedEdx, int32_t* pItemOut, uint32_t itemId, uint32_t flags);
@@ -270,6 +296,7 @@ static InlineHookState      g_hkDeserialize;
 static InlineHookState      g_hkMergeStacks;
 static InlineHookState      g_hkAddItem;
 static uint8_t              g_savedCharTypeDisp[4] = {0};
+static uint8_t              g_savedShopPlayerPickupDisp[4] = {0};
 
 static PFN_GetItemQtyMode   g_origGetItemQtyMode = nullptr;
 static PFN_CreateItem       g_origCreateItem = nullptr;
@@ -634,6 +661,22 @@ static uint32_t __fastcall HookedAddItemToChar(
     return g_origAddItemToChar(pMgr, unusedEdx, mapIdx, charIdx, pItem, flags);
 }
 
+// ============================================================================
+// Hook #6: FUN_00449050 @ 0x0044B917 (Player potion pickup while shop is open)
+// Vanilla splits potion stacks to 1 unit when clicking your own inventory while
+// a shop window (+0xDC == 4) is open. Return 0 so moving/rearranging/dragging
+// a potion stack picks up the entire stack (hold Shift to split 1 potion).
+// ============================================================================
+static uint32_t __fastcall HookedShopPlayerPickupQtyMode(
+    void* pItemMgr, void* unusedEdx, int32_t* pItem, int32_t itemId, uint32_t* pOutMax) {
+    const StackableItemsPolicy policy = GetActivePolicy();
+    const bool shiftHeld = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
+    if (!StackableItemsShouldSplitOnShopPlayerPickup(policy, shiftHeld)) {
+        return 0u;
+    }
+    return HookedGetItemQtyMode(pItemMgr, unusedEdx, pItem, itemId, pOutMax);
+}
+
 static uint32_t __fastcall HookedCharTypeFinalizeItem(void* pItemMgr, void* unusedEdx, void* pItemVoid) {
     auto fnCalc = reinterpret_cast<PFN_CalcItemMaxDur>(ADDR_CALC_ITEM_MAX_DUR);
     const uint32_t origRet = fnCalc(pItemMgr, unusedEdx, pItemVoid);
@@ -689,6 +732,7 @@ void StackableItemsInit() {
     const bool sigMrg   = VerifySignatureSEH(ADDR_MERGE_ITEM_STACKS, kSigMergeStacks, sizeof(kSigMergeStacks));
     const bool sigAdd   = VerifySignatureSEH(ADDR_ADD_ITEM_TO_CHAR, kSigAddItemToChar, sizeof(kSigAddItemToChar));
     const bool sigCht   = VerifySignatureSEH(ADDR_CHARTYPE_FINALIZE_SIG, kSigCharTypeFinalize, sizeof(kSigCharTypeFinalize));
+    const bool sigShopP = VerifySignatureSEH(ADDR_SHOP_PLAYER_PICKUP_SIG, kSigShopPlayerPickup, sizeof(kSigShopPlayerPickup));
 
     if (!sigQty || !sigCrt || !sigDes) {
         LogWarn("[StackableItems] Core signature mismatch (qty=%d, create=%d, deser=%d) - skipping.",
@@ -739,6 +783,19 @@ void StackableItemsInit() {
             g_status.charTypeFinalizeHookActive = true;
         }
     }
+    if (sigShopP && policy.stackPotions) {
+        uint8_t* pDisp = reinterpret_cast<uint8_t*>(ADDR_SHOP_PLAYER_PICKUP_CALL + 1);
+        memcpy(g_savedShopPlayerPickupDisp, pDisp, 4);
+        DWORD oldProt = 0;
+        if (VirtualProtect(pDisp, 4, PAGE_EXECUTE_READWRITE, &oldProt)) {
+            const int32_t newDisp = static_cast<int32_t>(
+                reinterpret_cast<uintptr_t>(&HookedShopPlayerPickupQtyMode) - (ADDR_SHOP_PLAYER_PICKUP_CALL + 5));
+            memcpy(pDisp, &newDisp, 4);
+            VirtualProtect(pDisp, 4, oldProt, &oldProt);
+            FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(ADDR_SHOP_PLAYER_PICKUP_CALL), 5);
+            g_status.shopPlayerPickupHookActive = true;
+        }
+    }
 
     if (!g_status.quantityModeHookActive || !g_status.createItemHookActive ||
         !g_status.deserializeHookActive || !g_status.charTypeFinalizeHookActive) {
@@ -747,7 +804,7 @@ void StackableItemsInit() {
         return;
     }
 
-    LogInfo("[StackableItems] Active! MaxStack=%u Potions=%d Scrolls=%d Books=%d Gems=%d Ammo=%d AutoStack=%d (hooks: qty=%d create=%d deser=%d merge=%d auto=%d cht=%d).",
+    LogInfo("[StackableItems] Active! MaxStack=%u Potions=%d Scrolls=%d Books=%d Gems=%d Ammo=%d AutoStack=%d (hooks: qty=%d create=%d deser=%d merge=%d auto=%d cht=%d shopPick=%d).",
             policy.maxStack,
             policy.stackPotions ? 1 : 0,
             policy.stackScrolls ? 1 : 0,
@@ -760,11 +817,22 @@ void StackableItemsInit() {
             g_status.deserializeHookActive ? 1 : 0,
             g_status.mergeStacksHookActive ? 1 : 0,
             g_status.autoStackHookActive ? 1 : 0,
-            g_status.charTypeFinalizeHookActive ? 1 : 0);
+            g_status.charTypeFinalizeHookActive ? 1 : 0,
+            g_status.shopPlayerPickupHookActive ? 1 : 0);
 }
 
 void StackableItemsShutdown() {
     if (!g_status.initialized) return;
+    if (g_status.shopPlayerPickupHookActive) {
+        uint8_t* pDisp = reinterpret_cast<uint8_t*>(ADDR_SHOP_PLAYER_PICKUP_CALL + 1);
+        DWORD oldProt = 0;
+        if (VirtualProtect(pDisp, 4, PAGE_EXECUTE_READWRITE, &oldProt)) {
+            memcpy(pDisp, g_savedShopPlayerPickupDisp, 4);
+            VirtualProtect(pDisp, 4, oldProt, &oldProt);
+            FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(ADDR_SHOP_PLAYER_PICKUP_CALL), 5);
+        }
+        g_status.shopPlayerPickupHookActive = false;
+    }
     if (g_status.charTypeFinalizeHookActive) {
         uint8_t* pDisp = reinterpret_cast<uint8_t*>(ADDR_CHARTYPE_FINALIZE_CALL + 1);
         DWORD oldProt = 0;

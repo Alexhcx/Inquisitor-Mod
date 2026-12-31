@@ -20,6 +20,7 @@ struct StackableItemsStatus {
     bool mergeStacksHookActive = false;
     bool autoStackHookActive = false;
     bool charTypeFinalizeHookActive = false;
+    bool shopPlayerPickupHookActive = false;
 };
 
 // Pure, unit-testable classification & balance helpers
@@ -61,6 +62,12 @@ bool StackableItemsNormalizeDeserialized(
     uint32_t* pCount,
     uint32_t* pMax,
     const StackableItemsPolicy& policy);
+
+// Returns true only when clicking a player potion stack with shop open should
+// split off 1 potion (Shift held) instead of picking up the whole stack.
+bool StackableItemsShouldSplitOnShopPlayerPickup(
+    const StackableItemsPolicy& policy,
+    bool shiftHeld);
 
 #ifndef STACKABLE_ITEMS_UNIT_TEST
 // Runtime engine integration (Inquisitor.exe v1.10.18)
